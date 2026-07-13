@@ -1,70 +1,134 @@
 <?php
 include "db.php";
 
-if(isset($_POST['submit']))
-{
+if(isset($_POST['submit'])){
+
     $name = $_POST['name'];
     $email = $_POST['email'];
     $phone = $_POST['phone'];
     $course = $_POST['course'];
+    $fees = $_POST['fees'];
+    $status = $_POST['status'];
 
-    $stmt = $pdo->prepare("INSERT INTO students(name,email,phone,course) VALUES(?,?,?,?)");
-    $stmt->execute([$name,$email,$phone,$course]);
+    $stmt = $pdo->prepare(
+        "INSERT INTO students
+        (name,email,phone,course,fees,status)
+        VALUES(?,?,?,?,?,?)"
+    );
 
-    header("Location: index.php");
-    exit;
+    $stmt->execute([
+        $name,
+        $email,
+        $phone,
+        $course,
+        $fees,
+        $status
+    ]);
+
+    header("Location:index.php");
+    exit();
 }
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Add Student</title>
-    <link rel="stylesheet" href="style.css">
+
+<title>Add Student</title>
+
+<link rel="stylesheet" href="style.css">
+
 </head>
+
 <body>
 
+<!-- Navbar -->
+
 <nav>
-    <h2>Student Enquiry Manager</h2>
-    <div>
-        <a href="index.php">Home</a>
-        <a href="add.php">Add Student</a>
-    </div>
+
+<h2>🎓 Student Enquiry Dashboard</h2>
+
+<div>
+
+<a href="index.php">Dashboard</a>
+
+<a href="add.php">Add Student</a>
+
+</div>
+
 </nav>
 
-<div class="container">
 
-<div class="card">
-<h2>Add Student Enquiry</h2>
+<div class="form-box">
+
+<h2>➕ Add New Student</h2>
 
 <form method="POST">
 
-<label>Name</label>
-<input type="text" name="name" required>
+<input
+type="text"
+name="name"
+placeholder="👤 Enter Student Name"
+required>
 
-<label>Email</label>
-<input type="email" name="email" required>
+<input
+type="email"
+name="email"
+placeholder="📧 Enter Email"
+required>
 
-<label>Phone</label>
-<input type="text" name="phone" required>
+<input
+type="text"
+name="phone"
+placeholder="📱 Enter Phone Number"
+required>
 
-<label>Course</label>
-<input type="text" name="course" required>
+<input
+type="text"
+name="course"
+placeholder="📚 Enter Course"
+required>
 
-<button type="submit" name="submit">Save Student</button>
+<input
+type="number"
+name="fees"
+placeholder="💰 Enter Fees"
+required>
+
+<select name="status">
+
+<option value="Pending">⏳ Pending</option>
+
+<option value="Paid">✅ Paid</option>
+
+</select>
+
+<button
+type="submit"
+name="submit">
+
+💾 Save Student
+
+</button>
 
 </form>
 
 <br>
 
-<a href="index.php" class="btn">Back to Home</a>
+<center>
 
-</div>
+<a href="index.php" class="add-btn">
+⬅ Back to Dashboard
+</a>
+
+</center>
 
 </div>
 
 <footer>
-<p>© 2026 Student Enquiry Manager | Developed by Nikita</p>
+
+© 2026 Student Enquiry Management System
+
 </footer>
 
 </body>

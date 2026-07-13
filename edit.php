@@ -5,71 +5,151 @@ $id = $_GET['id'];
 
 $stmt = $pdo->prepare("SELECT * FROM students WHERE id=?");
 $stmt->execute([$id]);
-$student = $stmt->fetch();
 
-if(isset($_POST['update']))
-{
+$student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if(!$student){
+    die("Student not found!");
+}
+
+if(isset($_POST['update'])){
+
     $name = $_POST['name'];
     $email = $_POST['email'];
     $phone = $_POST['phone'];
     $course = $_POST['course'];
+    $fees = $_POST['fees'];
+    $status = $_POST['status'];
 
-    $stmt = $pdo->prepare("UPDATE students SET name=?, email=?, phone=?, course=? WHERE id=?");
-    $stmt->execute([$name,$email,$phone,$course,$id]);
+    $update = $pdo->prepare(
+        "UPDATE students SET
+        name=?,
+        email=?,
+        phone=?,
+        course=?,
+        fees=?,
+        status=?
+        WHERE id=?"
+    );
 
-    header("Location: index.php");
-    exit;
+    $update->execute([
+        $name,
+        $email,
+        $phone,
+        $course,
+        $fees,
+        $status,
+        $id
+    ]);
+
+    header("Location:index.php");
+    exit();
 }
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Edit Student</title>
-    <link rel="stylesheet" href="style.css">
+
+<title>Edit Student</title>
+
+<link rel="stylesheet" href="style.css">
+
 </head>
+
 <body>
 
 <nav>
-    <h2>Student Enquiry Manager</h2>
-    <div>
-        <a href="index.php">Home</a>
-        <a href="add.php">Add Student</a>
-    </div>
+
+<h2>🎓 Student Enquiry Dashboard</h2>
+
+<div>
+
+<a href="index.php">Dashboard</a>
+
+<a href="add.php">Add Student</a>
+
+</div>
+
 </nav>
 
-<div class="container">
-    <div class="card">
 
-        <h2>Edit Student</h2>
+<div class="form-box">
 
-        <form method="POST">
+<h2>✏ Edit Student</h2>
 
-            <label>Name</label>
-            <input type="text" name="name" value="<?= htmlspecialchars($student['name']) ?>" required>
+<form method="POST">
 
-            <label>Email</label>
-            <input type="email" name="email" value="<?= htmlspecialchars($student['email']) ?>" required>
+<input
+type="text"
+name="name"
+value="<?= htmlspecialchars($student['name']); ?>"
+required>
 
-            <label>Phone</label>
-            <input type="text" name="phone" value="<?= htmlspecialchars($student['phone']) ?>" required>
+<input
+type="email"
+name="email"
+value="<?= htmlspecialchars($student['email']); ?>"
+required>
 
-            <label>Course</label>
-            <input type="text" name="course" value="<?= htmlspecialchars($student['course']) ?>" required>
+<input
+type="text"
+name="phone"
+value="<?= htmlspecialchars($student['phone']); ?>"
+required>
 
-            <button type="submit" name="update">Update Student</button>
+<input
+type="text"
+name="course"
+value="<?= htmlspecialchars($student['course']); ?>"
+required>
 
-        </form>
+<input
+type="number"
+name="fees"
+value="<?= $student['fees']; ?>"
+required>
 
-        <br>
+<select name="status">
 
-        <a href="index.php" class="btn">Back to Home</a>
+<option value="Pending"
+<?= $student['status']=="Pending" ? "selected" : "" ?>>
+⏳ Pending
+</option>
 
-    </div>
+<option value="Paid"
+<?= $student['status']=="Paid" ? "selected" : "" ?>>
+✅ Paid
+</option>
+
+</select>
+
+<button
+type="submit"
+name="update">
+
+💾 Update Student
+
+</button>
+
+</form>
+
+<br>
+
+<center>
+
+<a href="index.php" class="add-btn">
+⬅ Back to Dashboard
+</a>
+
+</center>
+
 </div>
 
 <footer>
-    <p>© 2026 Student Enquiry Manager | Developed by Nikki Kumari</p>
+
+© 2026 Student Enquiry Management System
+
 </footer>
 
 </body>
